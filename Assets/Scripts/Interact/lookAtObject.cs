@@ -9,6 +9,8 @@ public class lookAtObject : MonoBehaviour
     public TMP_Text textOB;
     public GameObject inttext;
     public bool interactable;
+    public AudioSource Sound;
+    public AudioClip interactionSound;
 
     [Header("Object Information")]
     public string description = "description";
@@ -17,7 +19,7 @@ public class lookAtObject : MonoBehaviour
 
     [Header("Key Settings")]
     public bool isKey = false;
-    public AudioSource keySound;
+
     public AudioClip keyPickupSound;
     public GameObject key;
 
@@ -131,6 +133,11 @@ public class lookAtObject : MonoBehaviour
             textOB.text = description;
             textOB.enabled = true;
         }
+
+        if (Sound != null && interactionSound != null)
+        {
+            Sound.PlayOneShot(interactionSound);
+        }
     }
 
     private void PickUpKey()
@@ -140,7 +147,7 @@ public class lookAtObject : MonoBehaviour
 
         keyCollected = true;
         interactable = false;
-        keySound.PlayOneShot(keyPickupSound);
+        Sound.PlayOneShot(keyPickupSound);
 
         if (GameSaveManager.Instance != null)
             GameSaveManager.Instance.SetObjectState(keyID, true);

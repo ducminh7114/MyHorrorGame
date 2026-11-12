@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Enemy2 : MonoBehaviour
 {
@@ -54,6 +55,38 @@ public class Enemy2 : MonoBehaviour
     public Camera mainCamera;
     public Camera killCamera;
 
+    // =========================================
+    // AUDIO
+    // =========================================
+
+    [Header("Chase Audio")]
+    public AudioSource chaseAudioSource;
+
+    [Tooltip("Multiple chase sounds. One is randomly selected each time.")]
+    public List<AudioClip> chaseSounds = new List<AudioClip>();
+
+    [Tooltip("Minimum delay between chase sounds.")]
+    public float chaseSoundDelayMin = 2f;
+
+    [Tooltip("Maximum delay between chase sounds.")]
+    public float chaseSoundDelayMax = 5f;
+
+    [Range(0f, 1f)]
+    public float chaseVolume = 1f;
+
+
+    [Header("Kill Audio")]
+    public AudioSource killAudioSource;
+
+    [Tooltip("Multiple kill sounds. One is randomly selected when player is caught.")]
+    public List<AudioClip> killSounds = new List<AudioClip>();
+
+    [Range(0f, 1f)]
+    public float killVolume = 1f;
+
+    private Coroutine chaseAudioCoroutine;
+    private int lastChaseSoundIndex = -1;
+
     private float teleportTimer;
     private bool caught = false;
 
@@ -89,6 +122,7 @@ public class Enemy2 : MonoBehaviour
         teleportTimer = teleportInterval;
 
         UpdateMovementMode();
+        StartChaseAudio();
     }
 
     void Update()
@@ -347,6 +381,21 @@ public class Enemy2 : MonoBehaviour
 
         Debug.Log("PLAYER CAUGHT - STARTING KILL SEQUENCE");
 
+        // Stop chase audio
+        if (chaseAudioCoroutine != null)
+        {
+            StopCoroutine(chaseAudioCoroutine);
+            chaseAudioCoroutine = null;
+        }
+
+        if (chaseAudioSource != null)
+        {
+            chaseAudioSource.Stop();
+        }
+
+        // Play kill audio
+        PlayKillAudio();
+
         // Stop enemy
         if (agent != null && agent.isOnNavMesh)
         {
@@ -467,5 +516,82 @@ public class Enemy2 : MonoBehaviour
             killCamera.enabled = true;
 
         Debug.Log("Kill camera activated.");
+    }
+
+    // =========================================
+    // CHASE AUDIO
+    // =========================================
+
+    void StartChaseAudio()
+    {
+        if (chaseAudioSource == null || chaseSounds.Count == 0)
+            return;
+
+        if (chaseAudioCoroutine == null)
+        {
+            chaseAudioCoroutine = StartCoroutine(ChaseAudioLoop());
+        }
+    }
+
+
+    IEnumerator ChaseAudioLoop()
+    {
+        while (!caught)
+        {
+            if (chaseSounds.Count == 0)
+                break;
+
+            // Select random sound
+            int randomIndex = Random.Range(0, chaseSounds.Count);
+
+            // Avoid playing the same sound twice consecutively
+            if (chaseSounds.Count > 1 && randomIndex == lastChaseSoundIndex)
+            {
+                randomIndex = (randomIndex + 1) % chaseSounds.Count;
+            }
+
+            lastChaseSoundIndex = randomIndex;
+
+            AudioClip selectedSound = chaseSounds[randomIndex];
+
+            if (selectedSound != null)
+            {
+                chaseAudioSource.PlayOneShot(selectedSound, chaseVolume);
+
+                // Wait until the sound finishes
+                yield return new WaitForSeconds(selectedSound.length);
+            }
+
+            // Random delay before next sound
+            float delay = Random.Range(
+                chaseSoundDelayMin,
+                chaseSoundDelayMax
+            );
+
+            yield return new WaitForSeconds(delay);
+        }
+
+        chaseAudioCoroutine = null;
+    }
+
+
+    // =========================================
+    // KILL AUDIO
+    // =========================================
+
+    void PlayKillAudio()
+    {
+        if (killAudioSource == null || killSounds.Count == 0)
+            return;
+
+        // Randomly select a kill sound
+        int randomIndex = Random.Range(0, killSounds.Count);
+
+        AudioClip selectedSound = killSounds[randomIndex];
+
+        if (selectedSound != null)
+        {
+            killAudioSource.PlayOneShot(selectedSound, killVolume);
+        }
     }
 }

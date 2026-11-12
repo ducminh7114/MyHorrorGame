@@ -28,6 +28,8 @@ public class Dialoguemanagement : MonoBehaviour
     public TMP_Text bodyText;
 
     [Header("Dialogue")]
+    public AudioSource audioSource;
+    public AudioClip interactionSound;
     public List<DialogueSegment> dialogues = new();
 
     [TextArea]
@@ -64,12 +66,18 @@ public class Dialoguemanagement : MonoBehaviour
 
     void Update()
     {
-        if (interactable &&
-    !dialogueRunning)
-    if (Input.GetKeyDown(KeyCode.E))
+        if (interactable && !dialogueRunning)
         {
-            intText.SetActive(false);
-            StartCoroutine(StartDialogue());
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+
+                if (audioSource != null && interactionSound != null)
+                {
+                    audioSource.PlayOneShot(interactionSound);
+                }
+                intText.SetActive(false);
+                StartCoroutine(StartDialogue());
+            }
         }
 
         if (!dialogueRunning)

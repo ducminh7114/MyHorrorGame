@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.Playables;
 using TMPro;
+using UnityEngine.Audio;
 
 public class InteractEventTrigger : MonoBehaviour
 {
@@ -170,6 +171,22 @@ public class InteractEventTrigger : MonoBehaviour
     public string triggerID = "InteractTrigger_01";
 
     // =========================================================
+    // AUDIO MIXER SNAPSHOT ACTION
+    // =========================================================
+
+    [System.Serializable]
+    public class AudioMixerAction
+    {
+        public AudioMixerSnapshot snapshot;
+
+        [Tooltip("Time taken to transition to this snapshot.")]
+        public float transitionTime = 2f;
+
+        public bool useDelay;
+        public float delay;
+    }
+
+    // =========================================================
     // ACTION LISTS
     // =========================================================
 
@@ -193,6 +210,9 @@ public class InteractEventTrigger : MonoBehaviour
 
     [Header("Audio")]
     public List<AudioAction> audioActions = new();
+
+    [Header("Audio Mixer Snapshots")]
+    public List<AudioMixerAction> audioMixerActions = new();
 
     [Header("Camera Focus")]
     public List<CameraFocusAction> cameraFocusActions = new();
@@ -448,6 +468,11 @@ public class InteractEventTrigger : MonoBehaviour
             );
         }
 
+        foreach (var action in audioMixerActions)
+        {
+            StartCoroutine(AudioMixerRoutine(action));
+        }
+
         // =====================================================
         // CAMERA FOCUS
         // =====================================================
@@ -698,6 +723,28 @@ public class InteractEventTrigger : MonoBehaviour
             {
                 action.audioSource.Play();
             }
+        }
+    }
+
+    // =========================================================
+    // AUDIO MIXER SNAPSHOT
+    // =========================================================
+
+    IEnumerator AudioMixerRoutine(AudioMixerAction action)
+    {
+        if (action.useDelay && action.delay > 0f)
+            yield return new WaitForSeconds(action.delay);
+
+        if (action.snapshot != null)
+        {
+            action.snapshot.TransitionTo(
+                Mathf.Max(0f, action.transitionTime)
+            );
+
+            Debug.Log(
+                "[Audio Mixer] Transitioning to snapshot: " +
+                action.snapshot.name
+            );
         }
     }
 
