@@ -15,6 +15,10 @@ public class PuzzlePickup : MonoBehaviour
     [Header("Puzzle Object")]
     public GameObject puzzlePiece;
 
+    [Header("Audio")]
+    public AudioClip pickupSound;
+    [SerializeField] private AudioSource audioSource;
+
     [Header("Save Settings")]
     [Tooltip("Unique ID for this pickup interaction.")]
     public string pickupID = "PuzzlePickup_01";
@@ -84,7 +88,15 @@ private void Pickup()
 
     HideInteractionUI();
 
-    if (textOB != null)
+    if (pickupSound != null)
+        {
+            if (audioSource == null)
+                audioSource = GetComponent<AudioSource>();
+            if (audioSource != null)
+                audioSource.PlayOneShot(pickupSound);
+        }
+
+        if (textOB != null)
     {
         textOB.text = description;
         textOB.enabled = true;

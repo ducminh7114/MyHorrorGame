@@ -44,8 +44,9 @@ GameObject:
   - component: {fileID: 8841476092513134742}
   - component: {fileID: 5201124574156734177}
   - component: {fileID: 3469928261748042196}
+  - component: {fileID: 3649856772453875816}
   m_Layer: 0
-  m_Name: Point Light
+  m_Name: Point_Light_
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -160,6 +161,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &3649856772453875816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2720913989973371897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1661c46b2d7bc7488a48d5e4dd90fbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersistentObject
+  objectID: PointLight_
 --- !u!1 &7356632976414880655
 GameObject:
   m_ObjectHideFlags: 0
@@ -285,6 +299,7 @@ GameObject:
   - component: {fileID: 8826222740627866447}
   - component: {fileID: 7079436727049032958}
   - component: {fileID: 5703006414479792014}
+  - component: {fileID: 3946512030983615470}
   m_Layer: 0
   m_Name: lightSource
   m_TagString: Untagged
@@ -387,3 +402,22 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+--- !u!114 &3946512030983615470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7654039941046399922}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcdcad6f5caab8840a31c6b8cecd4700, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::lightFicker
+  enableFlicker: 1
+  lightObject: {fileID: 5201124574156734177}
+  lightBulb: {fileID: 7079436727049032958}
+  minTime: 0.5
+  maxTime: 2
+  timer: 0.5
+  offLight: {fileID: 2100000, guid: a49d679457cbec9498ee637f1224d7bb, type: 2}
